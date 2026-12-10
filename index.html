@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syahadah &amp; Munaqosah</title>
+<meta name="theme-color" content="#0F5132">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Syahadah">
+<meta name="description" content="Portal Syahadah &amp; Munaqosah LPPTKA BKPRMI Kota Tarakan">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVBAR PUBLIK -->
+<header id="pub" class="nav"><div class="nav-in">
+  <a class="brand" href="javascript:void(0)" data-go="beranda"><span class="logo"><i class="bi bi-patch-check"></i></span><b>Syahadah &amp; Munaqosah</b></a>
+  <nav class="links" aria-label="Menu utama"><a href="javascript:void(0)" data-go="beranda">Beranda</a><a href="javascript:void(0)" data-go="jadwal">Jadwal</a><a href="javascript:void(0)" data-go="ceknilai">Cek Nilai</a><a href="javascript:void(0)" data-go="sertifikat">Sertifikat</a></nav>
+  <div class="acts">
+    <button class="btn pwa-btn" data-act="pasang" hidden aria-label="Pasang aplikasi"><i class="bi bi-download"></i><span class="pwa-t">Pasang</span></button><button class="ib" data-act="tema" aria-label="Ganti tema terang/gelap"><i class="bi bi-moon-stars"></i></button>
+    <span id="authbtns" class="acts"><button class="btn" data-go="login">Masuk</button><button class="btn pri" data-go="daftar">Daftar</button></span>
+    <span id="userbtns" class="acts" hidden><b id="pn"></b><button class="btn" data-go="dash" id="toAdm" hidden>Panel</button><button class="btn" data-act="keluar">Keluar</button></span>
+  </div>
+</div></header>
+
+<!-- HALAMAN PUBLIK (semua dirender di awal; berpindah = tampil/sembunyi, 0ms) -->
+<div id="pubv">
+  <main id="v-beranda" class="view wrap">
+    <section class="hero">
+      <small id="hl"></small>
+      <h1>Selamat Datang di Portal Syahadah &amp; Munaqosah</h1>
+      <p>Sistem terpadu pendaftaran peserta, jadwal ujian, rekapitulasi nilai, serta penerbitan sertifikat syahadah resmi.</p>
+      <div class="row"><button class="btn wh" data-go="login">Masuk ke Akun</button><button class="btn ol" data-go="jadwal">Lihat Jadwal</button></div>
+    </section>
+    <blockquote id="qt" class="quote" style="margin-inline:0"></blockquote>
+    <div class="cards3">
+      <button class="card" data-go="jadwal"><span class="ic"><i class="bi bi-calendar3"></i></span><b>Jadwal Kegiatan</b><span class="mut">Pantau jadwal pelaksanaan munaqosah dan syahadah, lokasi, serta waktunya.</span><span>Lihat Jadwal →</span></button>
+      <button class="card" data-go="login"><span class="ic"><i class="bi bi-check2-circle"></i></span><b>Cek Nilai</b><span class="mut">Periksa hasil penilaian secara transparan setelah masuk dengan akun peserta.</span><span>Cek Nilai →</span></button>
+      <button class="card" data-go="login"><span class="ic"><i class="bi bi-patch-check"></i></span><b>Unduh Sertifikat</b><span class="mut">Unduh salinan digital sertifikat resmi yang telah diverifikasi.</span><span>Unduh Sertifikat →</span></button>
+    </div>
+  </main>
+
+  <main id="v-jadwal" class="view wrap" hidden>
+    <div class="row-b" style="flex-wrap:wrap;gap:12px"><div><h1>Jadwal Syahadah &amp; Munaqosah</h1><p class="mut">Informasi resmi pelaksanaan ujian dan penerbitan syahadah.</p></div>
+      <label class="f" style="min-width:180px">Filter<select id="fjd"><option value="">Semua</option><option>Syahadah</option><option>Munaqosah</option></select></label></div>
+    <div id="jd"></div>
+  </main>
+
+  <main id="v-login" class="view auth" hidden>
+    <form id="fl" class="card" novalidate>
+      <div class="ic" style="margin:auto"><i class="bi bi-patch-check"></i></div>
+      <h2 style="text-align:center;margin-top:10px">Masuk ke Akun</h2><p class="mut" style="text-align:center">Portal Syahadah &amp; Munaqosah</p>
+      <div class="fform">
+        <label class="f">Nomor Peserta atau Email<input name="ident" required autocomplete="username" placeholder="Contoh: 2025-00142 atau nama@email.com"></label>
+        <label class="f">Kata Sandi<input name="pw" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"></label>
+        <div class="err" role="alert"></div>
+        <button class="btn pri full" type="submit">Masuk</button>
+        <p style="text-align:center"><a href="javascript:void(0)" data-go="lupa">Lupa kata sandi?</a></p>
+        <p style="text-align:center" class="mut">Belum punya akun? <a href="javascript:void(0)" data-go="daftar">Daftar</a></p>
+      </div>
+    </form>
+  </main>
+
+  <main id="v-daftar" class="view auth" hidden>
+    <form id="fd" class="card w" novalidate>
+      <div class="row-b" style="justify-content:flex-start;gap:12px"><span class="ic"><i class="bi bi-person-plus"></i></span><div><small>Syahadah &amp; Munaqosah</small><h2>Daftar Akun Peserta</h2></div></div>
+      <div class="fform"><div class="grid" id="dfields"></div>
+        <h3>Akun Login</h3>
+        <div class="grid"><label class="f full">Email<input name="Email" type="email" required maxlength="100" autocomplete="email" placeholder="nama@email.com"></label>
+          <label class="f">Kata Sandi<input name="pw" type="password" required minlength="8" maxlength="64" autocomplete="new-password" placeholder="Minimal 8 karakter"></label>
+          <label class="f">Ulangi Kata Sandi<input name="pw2" type="password" required autocomplete="new-password"></label></div>
+        <div class="err" role="alert"></div>
+        <div class="row-b"><button class="btn" type="button" data-go="login">Batal</button><button class="btn pri" type="submit">Daftar</button></div>
+      </div>
+    </form>
+  </main>
+
+  <main id="v-lupa" class="view auth" hidden>
+    <form id="fo" class="card" novalidate>
+      <h2>Lupa Kata Sandi</h2><p class="mut">Masukkan email terdaftar. Kami kirim kode 6 digit (berlaku 15 menit).</p>
+      <div class="fform">
+        <label class="f">Email<input name="em" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
+        <div id="lupa2" hidden class="fform" style="margin:0"><label class="f">Kode dari email<input name="kode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><label class="f">Kata sandi baru<input name="pw" type="password" minlength="8" maxlength="64" autocomplete="new-password"></label></div>
+        <div class="err" role="alert"></div><button class="btn pri full" type="submit">Kirim Kode</button>
+        <p style="text-align:center"><a href="javascript:void(0)" data-go="login">← Kembali ke Masuk</a></p>
+      </div>
+    </form>
+  </main>
+
+  <main id="v-ceknilai" class="view wrap" hidden><h1>Nilai Saya</h1><p class="mut" id="cinfo"></p><div id="cbody" style="margin-top:16px"></div></main>
+
+  <main id="v-sertifikat" class="view wrap" hidden>
+    <div class="row-b" style="flex-wrap:wrap;gap:12px"><div><h1>Sertifikat Saya</h1><p class="mut">Pratinjau dan cetak sertifikat kelulusan resmi Anda.</p></div>
+      <div class="seg"><button data-act="sisi" data-v="d" class="on" id="sd">Sisi Depan</button><button data-act="sisi" data-v="b" id="sb">Sisi Belakang</button></div></div>
+    <div id="sbody" style="margin-top:20px"></div>
+  </main>
+</div>
+
+<!-- PANEL ADMIN -->
+<div id="shell" class="shell" hidden>
+  <aside id="side" class="side" aria-label="Navigasi panel">
+    <a class="brand" href="javascript:void(0)" data-go="dash"><span class="logo"><i class="bi bi-patch-check"></i></span><span><b>Syahadah &amp; Munaqosah</b><small style="display:block;font-weight:400;opacity:.75;font-size:11px">LPPTKA BKPRMI Kota Tarakan</small></span></a>
+    <nav><a href="javascript:void(0)" data-go="dash"><i class="bi bi-grid"></i>Dashboard</a><a href="javascript:void(0)" data-go="peserta"><i class="bi bi-person-plus"></i>Pendaftaran</a><a href="javascript:void(0)" data-go="bayar"><i class="bi bi-cash-coin"></i>Pembayaran</a><a href="javascript:void(0)" data-go="absen"><i class="bi bi-check2-square"></i>Absensi</a><a href="javascript:void(0)" data-go="nilai"><i class="bi bi-pencil-square"></i>Input Nilai</a><a href="javascript:void(0)" data-go="soal"><i class="bi bi-journal-text"></i>Soal &amp; Kisi-kisi</a><a href="javascript:void(0)" data-go="rekap"><i class="bi bi-bar-chart"></i>Rekap Nilai</a><a href="javascript:void(0)" data-go="asert"><i class="bi bi-patch-check"></i>Sertifikat</a><a href="javascript:void(0)" data-go="atur"><i class="bi bi-gear"></i>Pengaturan</a></nav>
+    <button class="out" data-act="keluar"><i class="bi bi-box-arrow-left"></i>Keluar</button>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <button class="ib menu" data-act="menu" aria-label="Buka menu"><i class="bi bi-list"></i></button>
+      <h2 id="ttl">Dashboard Admin</h2>
+      <div class="seg" id="prog" role="group" aria-label="Program"><button data-p="Semua" class="on">Semua</button><button data-p="Syahadah">Syahadah</button><button data-p="Munaqosah">Munaqosah</button></div>
+      <span class="sp"></span>
+      <button class="btn pwa-btn" data-act="pasang" hidden aria-label="Pasang aplikasi"><i class="bi bi-download"></i><span class="pwa-t">Pasang</span></button><button class="ib" data-act="tema" aria-label="Ganti tema"><i class="bi bi-moon-stars"></i></button>
+      <div class="who"><span class="av" id="uav"></span><div><b id="un"></b><small id="ur" class="mut"></small></div></div>
+    </div>
+    <div class="wrap">
+      <section id="v-dash" class="view" hidden>
+        <div id="kpi" class="kpis"></div>
+        <div class="cols">
+          <div class="card"><div class="row-b"><div><h3>Peserta per Kecamatan</h3><small>Sebaran peserta terdaftar</small></div></div><div id="bars" class="bars" style="margin-bottom:34px"></div></div>
+          <div class="card"><h3>Status Pembayaran</h3><small>Rekapitulasi administrasi</small><div id="donut" class="donut"><div><b>0%</b><small>Lunas</small></div></div><div id="lg" class="lg"></div></div>
+        </div>
+        <div class="card" style="padding:0"><div class="row-b" style="padding:20px 24px"><div><h3>Pendaftaran Terbaru</h3><small>Peserta yang baru terdaftar</small></div><button class="btn sm" data-go="peserta">Lihat Semua →</button></div>
+          <div class="tw" style="border:0;border-radius:0;box-shadow:none"><table class="tbl"><thead><tr><th>Nama</th><th>Kecamatan</th><th>Status</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+      </section>
+
+      <section id="v-peserta" class="view" hidden>
+        <div class="ph"><div><small class="mut">Manajemen peserta</small><h1>Data Peserta</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="impor"><i class="bi bi-upload"></i>Import</button><button class="btn pri" data-act="tambah"><i class="bi bi-plus-lg"></i>Tambah Peserta</button></div></div>
+        <div class="card fb" style="padding:16px">
+          <label class="f"><span class="mut">Cari</span><input id="q" type="search" placeholder="Nama / NKU / Nomor Peserta"></label>
+          <label class="f"><span class="mut">Kecamatan</span><select id="fk"><option value="">Semua Kecamatan</option></select></label>
+          <label class="f"><span class="mut">Jenis</span><select id="fj"><option value="">Semua</option><option>Syahadah</option><option>Munaqosah</option></select></label>
+        </div>
+        <div class="tw"><table class="tbl"><thead><tr><th>No. Peserta</th><th>Nama</th><th>NKU</th><th>Nama Unit</th><th>Kecamatan</th><th>Status Bayar</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table><div class="pg" id="pg"></div></div>
+      </section>
+
+      <section id="v-bayar" class="view" hidden>
+        <div class="ph"><div><small class="mut">Verifikasi pembayaran</small><h1>Pembayaran</h1></div></div>
+        <div class="card fb" style="padding:16px">
+          <label class="f"><span class="mut">Cari</span><input id="bq" type="search" placeholder="Nama / Nomor Peserta"></label>
+          <label class="f"><span class="mut">Kecamatan</span><select id="bk" class="kf"></select></label>
+          <label class="f"><span class="mut">Status</span><select id="bs"><option value="">Semua</option><option>Belum Bayar</option><option>Menunggu</option><option>Lunas</option></select></label>
+        </div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Nama</th><th>Kecamatan</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bt"></tbody></table><div class="pg" id="bg"></div></div>
+      </section>
+
+      <section id="v-absen" class="view" hidden>
+        <div class="ph"><div><small class="mut">Pencatatan kehadiran</small><h1>Absensi</h1></div><div class="seg" id="atab"><button data-t="p" class="on">Peserta</button><button data-t="k" id="atk">Panitia</button></div></div>
+        <div class="card fb fb4" style="padding:16px">
+          <label class="f"><span class="mut">Tanggal</span><input id="at" type="date"></label>
+          <label class="f"><span class="mut">Kecamatan</span><select id="ak" class="kf"></select></label>
+          <label class="f"><span class="mut">Metode pencatatan</span><select id="am"><option>Aplikasi</option><option>Manual</option></select></label>
+          <label class="f"><span class="mut">Cari</span><input id="aq" type="search" placeholder="Nama / Nomor Peserta"></label>
+        </div>
+        <div class="row-b" style="margin-bottom:10px;gap:12px;flex-wrap:wrap"><b id="asum"></b><button class="btn sm" data-act="semua">Tandai semua hadir</button></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Nama</th><th>Kecamatan/Peran</th><th>Hadir</th><th>Waktu</th><th>Metode</th></tr></thead><tbody id="ab"></tbody></table><div class="pg" id="ag"></div></div>
+        <div class="bar-act"><small class="mut" style="margin-right:auto">Perubahan tersimpan otomatis beberapa detik setelah diubah.</small><button class="btn pri" data-act="simpanabsen" id="asv">Simpan Absensi</button></div>
+      </section>
+
+      <section id="v-nilai" class="view" hidden>
+        <div class="ph"><div><small class="mut">Penilaian ujian</small><h1>Input Nilai</h1></div></div>
+        <div class="card fb" style="padding:16px;grid-template-columns:1fr 1fr">
+          <label class="f"><span class="mut">Kecamatan</span><select id="nk" class="kf"></select></label>
+          <label class="f"><span class="mut">Cari peserta</span><input id="nq" type="search" placeholder="Nama / Nomor Peserta"></label>
+        </div>
+        <div class="nl"><div class="card pl" id="nlist"></div><div class="card" id="nform"></div></div>
+      </section>
+
+      <section id="v-soal" class="view" hidden>
+        <div class="ph"><div><small class="mut">Bank soal &amp; pedoman penilaian</small><h1>Soal &amp; Kisi-kisi</h1></div></div>
+        <div class="nl" style="margin-top:20px"><div class="card pl" id="klist"></div><div class="card" id="sform"></div></div>
+      </section>
+
+      <section id="v-rekap" class="view" hidden>
+        <div class="ph"><div><small class="mut">Rekap hasil</small><h1>Rekap Hasil Ujian</h1></div><button class="btn" data-act="export"><i class="bi bi-download"></i>Export Excel</button></div>
+        <div class="card fb" style="padding:16px">
+          <label class="f"><span class="mut">Cari</span><input id="rq" type="search" placeholder="Nama / Nomor Peserta"></label>
+          <label class="f"><span class="mut">Kecamatan</span><select id="rk" class="kf"></select></label>
+          <label class="f"><span class="mut">Status</span><select id="rs"><option value="">Semua</option><option>Lulus</option><option>Tidak Lulus</option><option>Belum lengkap</option></select></label>
+        </div>
+        <div class="card" style="margin-bottom:20px"><h3>Rata-rata per Kecamatan</h3><small>Peserta dengan nilai lengkap</small><div id="rbars" class="bars" style="margin-bottom:34px"></div></div>
+        <div class="tw"><table class="tbl"><thead id="rh"></thead><tbody id="rt"></tbody></table><div class="pg" id="rg"></div></div>
+      </section>
+
+      <section id="v-asert" class="view" hidden>
+        <div class="ph"><div><small class="mut">Dokumen kelulusan</small><h1>Sertifikat</h1></div><div class="seg"><button data-act="asisi" data-v="d" class="on" id="asd">Sisi Depan</button><button data-act="asisi" data-v="b" id="asb">Sisi Belakang</button></div></div>
+        <div class="nl" style="margin-top:20px"><div class="card pl" id="alist"></div><div class="card" id="aprev"></div></div>
+      </section>
+
+      <section id="v-atur" class="view" hidden>
+        <div class="ph"><div><small class="mut">Konfigurasi</small><h1>Pengaturan Panitia</h1></div></div>
+        <form id="fcfg" class="card" style="margin:20px 0" novalidate><h3>Pengaturan Umum</h3>
+          <div class="grid" style="margin-top:14px">
+            <label class="f">Nama lembaga<input name="lembaga" maxlength="100"></label><label class="f">Nama penandatangan sertifikat<input name="ketua" maxlength="100"></label>
+            <label class="f">Jabatan penandatangan<input name="jabatan" maxlength="100"></label><label class="f">Biaya pendaftaran (Rp)<input name="biaya" type="number" min="0" step="1000"></label>
+            <label class="f">Batas lulus rata-rata (0–100)<input name="batasLulus" type="number" min="0" max="100"></label><label class="f full">Kutipan beranda<textarea name="kutipan" maxlength="250" rows="2"></textarea></label>
+          </div><div class="err" role="alert"></div><div style="margin-top:12px"><button class="btn pri" type="submit">Simpan Pengaturan</button></div></form>
+        <div class="ph" style="margin:0 0 12px"><h3>Jadwal Kegiatan</h3><button class="btn pri" data-act="tambahjadwal"><i class="bi bi-plus-lg"></i>Tambah Jadwal</button></div>
+        <div class="tw" style="margin-bottom:24px"><table class="tbl"><thead><tr><th>Kegiatan</th><th>Waktu</th><th>Lokasi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="jt"></tbody></table></div>
+        <div class="ph" style="margin:0 0 12px"><h3>Akun Panitia, Admin Kecamatan &amp; Munaqist</h3><button class="btn pri" data-act="tambahuser"><i class="bi bi-plus-lg"></i>Tambah Akun</button></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Kecamatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ut"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Form Peserta -->
+<div id="mp" class="mo" hidden><form id="fp" class="md" role="dialog" aria-modal="true" aria-labelledby="mpt" novalidate>
+  <header><h3 id="mpt">Tambah Peserta</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <input type="hidden" name="ID"><div class="grid" id="pfields"></div>
+  <div class="err" role="alert"></div>
+  <footer><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Simpan</button></footer>
+</form></div>
+<!-- MODAL: Jadwal -->
+<div id="mjw" class="mo" hidden><form id="fjw" class="md s" role="dialog" aria-modal="true" aria-labelledby="mjt" novalidate>
+  <header><h3 id="mjt">Tambah Jadwal</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <input type="hidden" name="ID">
+  <div class="fform" style="margin-top:8px">
+    <label class="f">Judul kegiatan<input name="Judul" required maxlength="100"></label>
+    <label class="f">Tanggal<input name="Tanggal" type="date" required></label><label class="f">Waktu (WITA)<input name="Waktu" type="time" required></label>
+    <label class="f">Lokasi<input name="Lokasi" required maxlength="120"></label>
+    <label class="f">Jenis<select name="Jenis"><option>Munaqosah</option><option>Syahadah</option></select></label>
+    <label class="f">Status<select name="Status"><option>Akan Datang</option><option>Berlangsung</option><option>Selesai</option></select></label>
+    <div class="err" role="alert"></div>
+  </div>
+  <footer><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Simpan</button></footer>
+</form></div>
+<!-- MODAL: Detail Peserta -->
+<div id="md" class="mo" hidden><div class="md" role="dialog" aria-modal="true" aria-labelledby="mdt">
+  <header><h3 id="mdt">Detail Peserta</h3><button class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <div id="mdb"></div><footer><button class="btn" data-act="tutup">Tutup</button></footer>
+</div></div>
+<!-- MODAL: Import Peserta -->
+<div id="mi" class="mo" hidden><form id="fi" class="md" role="dialog" aria-modal="true" aria-labelledby="mit" novalidate>
+  <header><h3 id="mit">Import Peserta (CSV)</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <p class="mut">Baris pertama harus berisi judul kolom:</p>
+  <code style="display:block;overflow:auto;padding:8px;background:var(--head);border-radius:8px;font-size:12px;white-space:nowrap;margin:6px 0">NoPeserta,Nama,NKU,NamaUnit,Kecamatan,TglLahir,JK,Telepon,Alamat,NamaOrtu,Jenis</code>
+  <small class="mut">TglLahir: YYYY-MM-DD atau DD/MM/YYYY • JK: Laki-laki/Perempuan (atau L/P) • Jenis: Munaqosah/Syahadah • maksimal 300 baris. Dari Excel: Simpan sebagai CSV.</small>
+  <div class="fform" style="margin-top:10px"><label class="f">Pilih berkas CSV<input type="file" id="fcsv" accept=".csv,.txt,text/csv"></label>
+    <label class="f">atau tempel isi CSV<textarea name="isi" rows="6"></textarea></label><div class="err" role="alert"></div><div id="ires"></div></div>
+  <footer><button type="button" class="btn" data-act="tutup">Tutup</button><button class="btn pri" type="submit">Import</button></footer>
+</form></div>
+<!-- MODAL: Akun -->
+<div id="mu" class="mo" hidden><form id="fu" class="md s" role="dialog" aria-modal="true" aria-labelledby="mut" novalidate>
+  <header><h3 id="mut">Tambah Akun</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <input type="hidden" name="ID">
+  <div id="ufields" class="fform" style="margin-top:8px">
+    <label class="f">Nama<input name="Nama" required maxlength="100"></label><label class="f">Email<input name="Email" type="email" required maxlength="100"></label>
+    <label class="f">Peran<select name="Role"><option value="panitia">Panitia Pusat</option><option value="admin_kecamatan">Admin Kecamatan</option><option value="munaqist">Munaqist</option></select></label>
+    <label class="f">Kecamatan<select name="Kecamatan"></select></label>
+    <label class="f" style="flex-direction:row;align-items:center"><input type="checkbox" name="Aktif" class="ab" checked> Akun aktif</label>
+    <label class="f" style="flex-direction:row;align-items:center"><input type="checkbox" name="rst" class="ab"> Buat sandi sementara baru</label>
+    <div class="err" role="alert"></div>
+  </div>
+  <div id="upw" class="ortu" hidden style="margin-top:12px"><p>Sandi sementara untuk <b id="upn"></b>:</p><p class="mono" id="upv" style="font-size:20px;user-select:all;margin:8px 0"></p><small>Catat sekarang. Sandi tidak akan ditampilkan lagi.</small><div style="margin-top:12px"><button type="button" class="btn" data-act="tutup">Selesai</button></div></div>
+  <footer id="ufoot"><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Simpan</button></footer>
+</form></div>
+<!-- MODAL: Pembayaran -->
+<div id="mb" class="mo" hidden><form id="fb2" class="md s" role="dialog" aria-modal="true" aria-labelledby="mbt" novalidate>
+  <header><h3 id="mbt">Catat Pembayaran</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <input type="hidden" name="pid"><p id="mbn" class="mut"></p>
+  <div class="fform" style="margin-top:8px">
+    <label class="f">Status<select name="status"><option>Belum Bayar</option><option>Menunggu</option><option>Lunas</option></select></label>
+    <label class="f">Jumlah (Rp)<input name="jumlah" type="number" min="0" max="100000000" step="1000" required></label>
+    <label class="f">Tanggal bayar<input name="tanggal" type="date"></label>
+    <label class="f">Catatan<input name="catatan" maxlength="200"></label>
+    <div class="err" role="alert"></div>
+  </div>
+  <footer><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Simpan</button></footer>
+</form></div>
+<!-- MODAL: Konfirmasi -->
+<div id="mc" class="mo" hidden><div class="md s" role="alertdialog" aria-modal="true"><h3>Konfirmasi</h3><p id="mct" class="mut" style="margin-top:8px"></p>
+  <footer><button class="btn" data-act="tutup">Batal</button><button class="btn pri" id="mcy" style="background:#991B1B;border-color:#991B1B">Hapus</button></footer></div></div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="pa" class="imprint" aria-hidden="true"></div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
