@@ -15,7 +15,9 @@ async function kirim(url, opt) {
   } finally { clearTimeout(t); }
 }
 const api = async (action, ...args) => {
+  const t0 = performance.now();
   const j = await kirim(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+  if (j && j.ms !== undefined && j.st) console.debug('[api] ' + action + ' — ' + Math.round(performance.now() - t0) + ' ms total, ' + j.ms + ' ms server | sheet dibaca ' + j.st.r + ', ditulis ' + j.st.w + ', cache ' + j.st.c);
   if (!j || !j.success) throw new Error((j && j.message) || 'Permintaan gagal.');
   return j.data;
 };

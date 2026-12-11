@@ -1,5 +1,6 @@
 /* Syahadah & Munaqosah — logika frontend. SPA tanpa reload; data dari GAS lewat js/api.js */
 const BOOT=(()=>{try{return JSON.parse(localStorage.getItem('sm_pub'))||{}}catch(e){return {}}})();
+var terakhirSync=0;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEC=['Tarakan Tengah','Tarakan Barat','Tarakan Timur','Tarakan Utara'];
 const S={tok:null,user:null,vers:{},cfg:BOOT.cfg||{},prog:'Semua',page:1,pend:0,lim:{bayar:50,absen:100,nilai:80,rekap:100},ab:{},dr:{},at:'p',sel:null,sisi:'d',asisi:'d',ks:null,asel:null,achk:new Set(),nl:[],nmc:{},d:{peserta:[],pembayaran:[],kategori:[],soal:[],jadwal:BOOT.jadwal||[],nilai:[],absensi:[],absensip:[],panitia:[],sertifikat:[]}};
@@ -30,7 +31,7 @@ function go(id){
 
 /* ── Cache lokal & data ── */
 const simpanCache=()=>ls.s('sm_cache',{user:S.user,vers:S.vers,d:{peserta:S.d.peserta,pembayaran:S.d.pembayaran,kategori:S.d.kategori,soal:S.d.soal,jadwal:S.d.jadwal,nilai:S.d.nilai,absensi:S.d.absensi,absensip:S.d.absensip,panitia:S.d.panitia,sertifikat:S.d.sertifikat}});
-function terapkan(b){S.user=b.user;S.vers=b.vers;Object.assign(S.d,b.d);Object.assign(S.cfg,b.cfg);simpanCache();tampilUser()}
+function terapkan(b){S.user=b.user;S.vers=b.vers;Object.assign(S.d,b.d);Object.assign(S.cfg,b.cfg);simpanCache();terakhirSync=Date.now();tampilUser()}
 function tampilUser(){
   const u=S.user;$('#authbtns').hidden=!!u;$('#userbtns').hidden=!u;if(!u)return;
   $('#pn').textContent=u.nama.split(' ')[0];$('#toAdm').hidden=!isAdm();$('#un').textContent=u.nama;$('#ur').textContent=ROLE[u.role]||u.role;$('#uav').textContent=ini(u.nama);
@@ -469,6 +470,15 @@ addEventListener('appinstalled',()=>{tundaPWA=null;tombolPWA(false);toast('Aplik
 function pasangPWA(){if(!tundaPWA)return;tundaPWA.prompt();tundaPWA.userChoice.finally(()=>{tundaPWA=null;tombolPWA(false)})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
+/* Jajak adaptif: 1×/menit saat aktif, 1×/5 menit saat diam; berhenti jika tab tersembunyi; segar saat tab dibuka lagi */
+let tJajak=null,terakhirAksi=Date.now();
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{terakhirAksi=Date.now()},{passive:true}));
+function jadwalkanJajak(){clearTimeout(tJajak);tJajak=setTimeout(jajak,Date.now()-terakhirAksi>180000?300000:60000)}
+function jajak(){
+  if(S.tok&&!document.hidden&&!S.pend)api('apiResume',S.tok,S.vers).then(b=>{const ch=Object.keys(b.d).length;terapkan(b);if(ch)rUlang()}).catch(()=>{}).finally(jadwalkanJajak);
+  else jadwalkanJajak();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tok&&Date.now()-terakhirSync>30000)jajak()});
 /* ── Inisialisasi: render dari data yang sudah disuntik server, lalu pulihkan sesi dari cache ── */
 (function(){
   document.documentElement.dataset.theme=ls.g('sm_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
@@ -477,5 +487,5 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   const t=ls.g('sm_tok'),c=ls.g('sm_cache');
   if(t&&c&&c.user){S.tok=t;S.user=c.user;S.vers=c.vers||{};Object.assign(S.d,c.d);masuk()}else go('beranda');   // tampil instan dari cache
   if(t)api('apiResume',t,S.vers).then(b=>{terapkan(b);rUlang()}).catch(e=>{if(/Sesi/.test(e.message)){keluar();toast('Sesi berakhir. Silakan masuk lagi.','info')}});
-  setInterval(()=>{if(S.tok&&!document.hidden&&!S.pend)api('apiResume',S.tok,S.vers).then(b=>{const ch=Object.keys(b.d).length;terapkan(b);if(ch)rUlang()}).catch(()=>{})},90000);
+  jadwalkanJajak();
 })();

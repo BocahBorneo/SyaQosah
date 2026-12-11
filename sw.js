@@ -1,6 +1,6 @@
 /* Service Worker — Syahadah & Munaqosah
    Naikkan nomor VERSI setiap kali Anda mengubah file frontend, agar perangkat pengguna ikut memperbarui. */
-const VERSI = 'sm-v1';
+const VERSI = 'sm-v2';
 const CANGKANG = ['./', './index.html', './css/style.css', './js/config.js', './js/api.js', './js/app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSI).then(c => c.addAll(CANGKANG))); self.skipWaiting(); });

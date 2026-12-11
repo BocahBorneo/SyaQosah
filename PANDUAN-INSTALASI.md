@@ -25,6 +25,8 @@ Urutan kerja: **A.** perbarui backend → **B.** isi alamat backend ke frontend 
 5. Salin URL yang berakhiran **`/exec`**.
 6. Uji: tempel `URL_EXEC?action=ping` di address bar browser. Harus tampil teks seperti `{"success":true,"data":{...}}`.
    - Kalau yang tampil halaman login Google atau halaman HTML: akses belum *Anyone*.
+7. **Disarankan:** di editor Apps Script pilih fungsi **`pasangPemicuHangat`** → **Jalankan** → izinkan akses. Ini memanaskan cache tiap 5 menit supaya login pertama setelah sepi tetap cepat.
+8. Jika Anda mengedit Google Sheets **langsung** (bukan lewat aplikasi), jalankan fungsi **`segarkanSemuaCache`** sekali agar aplikasi memuat ulang datanya. Hindari mengedit langsung saat aplikasi sedang ramai dipakai.
 
 ## B. Isi Alamat Backend di Frontend
 
@@ -114,7 +116,8 @@ Alternatif tanpa token manual: **GitHub Desktop** (https://desktop.github.com) �
 1. Buka alamat situs. **Beranda** dan **Jadwal** harus tampil.
 2. **Masuk** memakai akun Panitia Pusat. Jika sandi lupa, jalankan `resetAksesDarurat()` di editor Apps Script.
 3. Coba tambah satu peserta lalu cek Google Sheets.
-4. Jika ada masalah: tekan **F12 → Console**, lalu kirim tangkapan layarnya.
+4. Untuk melihat kecepatan: tekan **F12 → Console** (aktifkan level *Verbose*). Setiap permintaan mencetak waktu total, waktu server, dan berapa kali Sheets dibaca atau ditulis.
+5. Jika ada masalah: kirim tangkapan layar Console tersebut.
 
 ## E. Memperbarui Aplikasi di Kemudian Hari
 - **Frontend** (dari folder `syahadah-munaqosah`):
