@@ -27,6 +27,9 @@ Urutan kerja: **A.** perbarui backend → **B.** isi alamat backend ke frontend 
    - Kalau yang tampil halaman login Google atau halaman HTML: akses belum *Anyone*.
 7. **Disarankan:** di editor Apps Script pilih fungsi **`pasangPemicuHangat`** → **Jalankan** → izinkan akses. Ini memanaskan cache tiap 5 menit supaya login pertama setelah sepi tetap cepat.
 8. Jika Anda mengedit Google Sheets **langsung** (bukan lewat aplikasi), jalankan fungsi **`segarkanSemuaCache`** sekali agar aplikasi memuat ulang datanya. Hindari mengedit langsung saat aplikasi sedang ramai dipakai.
+9. **Untuk WhatsApp dan dokumen resmi:** tambahkan dua file skrip baru. Klik **+** di samping *Berkas* → **Skrip**, beri nama `Notifikasi` dan tempel isi `Notifikasi.gs`; ulangi dengan nama `DocEngine` dan isi `DocEngine.gs`. **Ketiga file (`Kode`, `Notifikasi`, `DocEngine`) wajib ada bersama.**
+10. Jalankan **`setupAppEnvironment`** sekali lagi. Ini membuat sheet baru `AntrianNotif`, `BlastWA`, dan `DE_Dokumen`; data lama tidak berubah. Izinkan akses baru yang diminta (Docs, Drive, koneksi eksternal, pemicu).
+11. Jalankan **`pasangPemicuNotif`** sekali (pengirim WhatsApp berjalan tiap 1 menit), lalu ulangi langkah 4 (**Deploy → Versi baru**).
 
 ## B. Isi Alamat Backend di Frontend
 
@@ -129,13 +132,36 @@ Alternatif tanpa token manual: **GitHub Desktop** (https://desktop.github.com) �
   **Naikkan nomor `VERSI` di `sw.js`** (mis. `sm-v1` → `sm-v2`) setiap kali mengubah file frontend, supaya perangkat pengguna ikut memperbarui. Tunggu 1–2 menit, lalu **Ctrl+Shift+R** (hard refresh).
 - **Backend:** tempel `Kode.gs` baru, lalu **Deploy → Kelola deployment → pensil → Versi baru → Deploy**.
 
-## F. Memasang sebagai Aplikasi (PWA)
+## F. WhatsApp (Fonnte)
+1. Masuk ke https://fonnte.com → **Device** → tambah perangkat → pindai QR dengan WhatsApp. Disarankan nomor khusus lembaga, bukan nomor pribadi.
+2. Salin **token perangkat** (bukan token akun) dari halaman Device.
+3. Di aplikasi: menu **Notifikasi** → centang *Aktifkan* → tempel token → pilih kejadian → **Simpan**. Token disimpan di Script Properties dan hanya tampil tersamar.
+4. Kirim **pesan uji** ke nomor Anda sendiri. Berhasil jika WhatsApp masuk.
+5. Pesan masuk antrean dan dikirim oleh pemicu tiap 1 menit dengan jeda acak 3–8 detik. Statusnya terlihat di tabel *Antrian terakhir*.
+
+Kejadian bawaan: pendaftaran diterima (aktif), pembayaran lunas (aktif), sertifikat terbit (aktif), dan nilai tersedia (**mati**; nyalakan hanya setelah tanggal pengumuman resmi). Menu juga punya *Pengumuman (Blast)* sesuai kecamatan, jenis, atau status bayar, maksimal 500 penerima.
+
+> Gunakan blast seperlunya karena WhatsApp dapat memblokir nomor yang mengirim pesan massal. Paket Fonnte berbayar. Belum ada fitur berhenti berlangganan (opt-out) otomatis.
+
+## G. Dokumen Resmi (Kop Surat, Tanda Tangan, Sertifikat)
+1. Menu **Pengaturan**: isi nama penandatangan dan jabatan. Menu **Dokumen → Identitas**: alamat lembaga, kota, NIP, dan **Alamat aplikasi** (URL GitHub Pages, misalnya `https://username.github.io/syahadah-munaqosah`) → **Simpan Identitas**.
+2. Unggah **logo** dan **spesimen tanda tangan** (PNG latar transparan paling baik; otomatis diperkecil). File disimpan privat di Google Drive dan tidak pernah ditampilkan di aplikasi.
+3. Atur **PIN penandatangan** (6 angka). PIN diminta setiap menerbitkan atau menarik dokumen. Salah 5 kali: terkunci 15 menit.
+4. Tekan **Buat template bawaan**. Template sertifikat (2 sisi) dan surat dibuat di Google Drive (folder *Berkas → Template*).
+5. Cek tata letak: di editor Apps Script jalankan **`ujiDokumenDasar`**, lalu buka tautan PDF contoh di log. Jika perlu, desain ulang template di Google Docs dengan akun pemilik proyek. Jangan hapus penanda `{{...}}`. Penanda gambar (`{{LOGO}}`, `{{TTD_1}}`, `{{QR_1}}`) harus berdiri sendiri dalam satu paragraf.
+6. **Sertifikat:** menu *Sertifikat* → pilih peserta lulus → **Terbitkan PDF Resmi** → masukkan PIN. Peserta dapat mengunduhnya di halaman Sertifikat, dan WhatsApp terkirim jika aktif.
+7. **Surat:** menu *Dokumen → Surat Resmi* → isi → **Terbitkan**. Nomor otomatis berbentuk `001/SK/LPPTKA-BKPRMI/<bulan romawi>/<tahun>`, dan PDF langsung terunduh.
+8. **Verifikasi:** QR pada dokumen membuka `…/?v=KODE` yang menampilkan *DOKUMEN SAH* atau *DOKUMEN TELAH DITARIK*. Dokumen yang ditarik tidak lagi sah.
+
+Penanda yang tersedia: `NAMA`, `NO_PESERTA`, `UNIT`, `KECAMATAN`, `KEGIATAN`, `PREDIKAT`, `RATA`, `TOTAL`, `NOMOR`, `TANGGAL`, `KOTA`, `INSTITUSI_NAMA`, `INSTITUSI_ALAMAT`, `NAMA_PEJABAT_1`, `JABATAN_1`, `NIP_1`, `URL_VERIFIKASI`, `PERIHAL`, `TUJUAN`, `ISI`, `LAMPIRAN`. Pengubah: `|kapital`, `|kecil`, `|judul`, `|bawaan:-`, `|ribuan`, `|rupiah`, `|tanggal:d MMMM yyyy`. Baris tabel yang memuat `{{KATEGORI}}` digandakan otomatis per kategori nilai.
+
+## H. Memasang sebagai Aplikasi (PWA)
 - **Android/Chrome atau Windows/Edge:** buka situs → tekan tombol **Pasang** di bagian atas (atau menu ⋮ → *Instal aplikasi*).
 - **iPhone/iPad (Safari):** tombol Bagikan → **Tambah ke Layar Utama**.
 - Cek di laptop: **F12 → Application → Manifest** dan **Service Workers** harus berstatus aktif.
 - Tampilan dasar dibuka dari cache sehingga cepat. Data tetap diambil dari server, jadi login dan simpan data memerlukan internet.
 
-## G. Troubleshooting
+## I. Troubleshooting
 
 | Yang terlihat | Penyebab | Solusi |
 |---|---|---|
@@ -150,8 +176,15 @@ Alternatif tanpa token manual: **GitHub Desktop** (https://desktop.github.com) �
 | `Updates were rejected because the remote contains work` | Repo GitHub berisi file yang tidak ada di lokal | `git pull --rebase origin main`, lalu `git push` |
 | `LF will be replaced by CRLF` | Warning perbedaan format baris | Abaikan |
 | Situs tampil versi lama | Cache browser | Ctrl+Shift+R atau jendela Incognito |
+| Pesan WhatsApp berstatus *Gagal* (token/perangkat) | Token salah atau perangkat Fonnte terputus | Sambungkan ulang perangkat di Fonnte, simpan token baru di menu Notifikasi |
+| Pesan WhatsApp tetap *Antri* | Pemicu belum dipasang | Jalankan `pasangPemicuNotif` di editor Apps Script |
+| "Template belum dibuat" | Template bawaan belum dibuat | Menu Dokumen → Buat template bawaan |
+| "Isi alamat aplikasi…" | URL GitHub Pages belum diisi | Menu Dokumen → Identitas Dokumen |
+| QR tidak muncul di PDF | Layanan QR tidak terjangkau saat itu | Dokumen tetap terbit dengan tautan verifikasi tertulis; tarik lalu terbitkan ulang bila perlu |
+| "PIN terkunci" | Salah 5 kali | Tunggu 15 menit |
+| Sertifikat melebar ke halaman kedua | Ukuran huruf atau gambar di template terlalu besar | Perkecil di template Google Docs |
 
-## H. Catatan Keamanan
+## J. Catatan Keamanan
 - Isi repository publik hanya HTML/CSS/JS dan alamat API. Tidak ada kata sandi atau kunci rahasia di dalamnya.
 - Rahasia sesi, ID spreadsheet, dan hash sandi tetap di Apps Script (Script Properties dan Google Sheets). Jangan bagikan spreadsheet database.
 - **Personal Access Token GitHub bersifat rahasia.** Jangan dibagikan atau ditempel di repo.

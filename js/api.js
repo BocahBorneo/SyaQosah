@@ -21,8 +21,8 @@ const api = async (action, ...args) => {
   if (!j || !j.success) throw new Error((j && j.message) || 'Permintaan gagal.');
   return j.data;
 };
-const apiGet = async action => {
-  const j = await kirim(GAS_URL + '?action=' + encodeURIComponent(action));
+const apiGet = async (action, p) => {
+  const j = await kirim(GAS_URL + '?action=' + encodeURIComponent(action) + Object.keys(p || {}).map(k => '&' + k + '=' + encodeURIComponent(p[k])).join(''));
   if (!j || !j.success) throw new Error((j && j.message) || 'Permintaan gagal.');
   return j.data;
 };

@@ -10,4 +10,6 @@ Frontend statis (HTML/CSS/JS) untuk GitHub Pages. Backend: Google Apps Script (`
 - `js/app.js` — logika aplikasi
 - `manifest.json`, `sw.js`, `icon-*.png` — PWA (bisa dipasang ke layar utama)
 
+Menu panitia: Dokumen (kop surat, tanda tangan, sertifikat resmi ber-QR) dan Notifikasi (WhatsApp via Fonnte).
+
 Langkah lengkap: lihat `PANDUAN-INSTALASI.md`.

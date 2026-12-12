@@ -82,6 +82,12 @@
     </form>
   </main>
 
+  <main id="v-verif" class="view auth" hidden>
+    <div class="card" style="max-width:520px"><div class="ic" style="margin:auto"><i class="bi bi-shield-check"></i></div>
+      <h2 style="text-align:center;margin-top:10px">Verifikasi Dokumen</h2><div id="vbody" style="margin-top:16px"></div>
+      <p style="text-align:center;margin-top:16px"><a href="javascript:void(0)" data-go="beranda">Ke beranda</a></p></div>
+  </main>
+
   <main id="v-lupa" class="view auth" hidden>
     <form id="fo" class="card" novalidate>
       <h2>Lupa Kata Sandi</h2><p class="mut">Masukkan email terdaftar. Kami kirim kode 6 digit (berlaku 15 menit).</p>
@@ -107,7 +113,7 @@
 <div id="shell" class="shell" hidden>
   <aside id="side" class="side" aria-label="Navigasi panel">
     <a class="brand" href="javascript:void(0)" data-go="dash"><span class="logo"><i class="bi bi-patch-check"></i></span><span><b>Syahadah &amp; Munaqosah</b><small style="display:block;font-weight:400;opacity:.75;font-size:11px">LPPTKA BKPRMI Kota Tarakan</small></span></a>
-    <nav><a href="javascript:void(0)" data-go="dash"><i class="bi bi-grid"></i>Dashboard</a><a href="javascript:void(0)" data-go="peserta"><i class="bi bi-person-plus"></i>Pendaftaran</a><a href="javascript:void(0)" data-go="bayar"><i class="bi bi-cash-coin"></i>Pembayaran</a><a href="javascript:void(0)" data-go="absen"><i class="bi bi-check2-square"></i>Absensi</a><a href="javascript:void(0)" data-go="nilai"><i class="bi bi-pencil-square"></i>Input Nilai</a><a href="javascript:void(0)" data-go="soal"><i class="bi bi-journal-text"></i>Soal &amp; Kisi-kisi</a><a href="javascript:void(0)" data-go="rekap"><i class="bi bi-bar-chart"></i>Rekap Nilai</a><a href="javascript:void(0)" data-go="asert"><i class="bi bi-patch-check"></i>Sertifikat</a><a href="javascript:void(0)" data-go="atur"><i class="bi bi-gear"></i>Pengaturan</a></nav>
+    <nav><a href="javascript:void(0)" data-go="dash"><i class="bi bi-grid"></i>Dashboard</a><a href="javascript:void(0)" data-go="peserta"><i class="bi bi-person-plus"></i>Pendaftaran</a><a href="javascript:void(0)" data-go="bayar"><i class="bi bi-cash-coin"></i>Pembayaran</a><a href="javascript:void(0)" data-go="absen"><i class="bi bi-check2-square"></i>Absensi</a><a href="javascript:void(0)" data-go="nilai"><i class="bi bi-pencil-square"></i>Input Nilai</a><a href="javascript:void(0)" data-go="soal"><i class="bi bi-journal-text"></i>Soal &amp; Kisi-kisi</a><a href="javascript:void(0)" data-go="rekap"><i class="bi bi-bar-chart"></i>Rekap Nilai</a><a href="javascript:void(0)" data-go="asert"><i class="bi bi-patch-check"></i>Sertifikat</a><a href="javascript:void(0)" data-go="dok"><i class="bi bi-file-earmark-text"></i>Dokumen</a><a href="javascript:void(0)" data-go="notif"><i class="bi bi-whatsapp"></i>Notifikasi</a><a href="javascript:void(0)" data-go="atur"><i class="bi bi-gear"></i>Pengaturan</a></nav>
     <button class="out" data-act="keluar"><i class="bi bi-box-arrow-left"></i>Keluar</button>
   </aside>
   <div class="main">
@@ -193,6 +199,54 @@
         <div class="nl" style="margin-top:20px"><div class="card pl" id="alist"></div><div class="card" id="aprev"></div></div>
       </section>
 
+      <section id="v-notif" class="view" hidden>
+        <div class="ph"><div><small class="mut">WhatsApp via Fonnte</small><h1>Notifikasi</h1></div><span id="nst" class="pill"></span></div>
+        <form id="fnt" class="card" style="margin:20px 0" novalidate><h3>Pengaturan</h3>
+          <div class="grid" style="margin-top:14px">
+            <label class="f full" style="flex-direction:row;align-items:center"><input type="checkbox" name="aktif" class="ab"> Aktifkan notifikasi WhatsApp</label>
+            <label class="f full">Token perangkat Fonnte <small class="mut" id="ntk"></small><input name="token" type="password" autocomplete="off" placeholder="Kosongkan jika tidak diganti"></label>
+            <div class="full" id="nmx"></div>
+          </div><div class="err" role="alert"></div><div style="margin-top:12px"><button class="btn pri" type="submit">Simpan</button></div></form>
+        <div class="card" style="margin-bottom:20px"><h3>Kirim pesan uji</h3>
+          <div class="grid" style="margin-top:14px"><label class="f">Nomor WhatsApp tujuan<input id="tno" inputmode="tel" placeholder="08xxxxxxxxxx"></label><div style="align-self:end"><button class="btn" data-act="notiftes">Kirim Uji</button></div></div></div>
+        <form id="fbl" class="card" style="margin-bottom:20px" novalidate><h3>Pengumuman (Blast)</h3>
+          <div class="grid" style="margin-top:14px">
+            <label class="f">Kecamatan<select name="kec" class="kf"></select></label>
+            <label class="f">Jenis<select name="jenis"><option value="">Semua</option><option>Syahadah</option><option>Munaqosah</option></select></label>
+            <label class="f">Status bayar<select name="bayar"><option value="">Semua</option><option>Lunas</option><option>Belum Bayar</option></select></label>
+            <label class="f full">Pesan <small class="mut">gunakan {nama} untuk menyapa; maks 800 karakter</small><textarea name="pesan" rows="4" maxlength="800"></textarea></label>
+          </div><div class="err" role="alert"></div><div style="margin-top:12px"><button class="btn pri" type="submit"><i class="bi bi-send"></i>Kirim ke Antrean</button></div></form>
+        <div class="ph" style="margin:0 0 12px"><h3>Antrian terakhir</h3><button class="btn sm" data-act="notifmuat">Muat ulang</button></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Waktu</th><th>Tujuan</th><th>Kejadian</th><th>Status</th><th>Respon</th></tr></thead><tbody id="ntq"></tbody></table></div>
+      </section>
+
+      <section id="v-dok" class="view" hidden>
+        <div class="ph"><div><small class="mut">Kop surat, tanda tangan, sertifikat resmi ber-QR</small><h1>Dokumen</h1></div></div>
+        <form id="fdi" class="card" style="margin:20px 0" novalidate><h3>Identitas Dokumen</h3>
+          <p class="mut">Nama penandatangan dan jabatan diatur di menu Pengaturan.</p>
+          <div class="grid" style="margin-top:14px">
+            <label class="f full">Alamat lembaga (kop surat)<input name="alamat" maxlength="200"></label>
+            <label class="f">Kota penandatanganan<input name="kota" maxlength="60" placeholder="Tarakan"></label>
+            <label class="f">NIP / No. identitas penandatangan<input name="nip" maxlength="40"></label>
+            <label class="f full">Alamat aplikasi (URL GitHub Pages) — dipakai untuk QR verifikasi<input name="appUrl" maxlength="200" placeholder="https://username.github.io/syahadah-munaqosah"></label>
+          </div><div class="err" role="alert"></div><div style="margin-top:12px"><button class="btn pri" type="submit">Simpan Identitas</button></div></form>
+        <div class="card" style="margin-bottom:20px"><h3>Logo, Tanda Tangan &amp; PIN</h3>
+          <div class="grid" style="margin-top:14px">
+            <label class="f">Logo lembaga <small class="mut" id="dlg"></small><input type="file" id="flg" accept="image/png,image/jpeg"></label>
+            <label class="f">Spesimen tanda tangan (latar transparan lebih baik) <small class="mut" id="dtt"></small><input type="file" id="ftt" accept="image/png,image/jpeg"></label>
+            <label class="f">PIN penandatangan (6 angka) <small class="mut" id="dpn"></small><input id="pbaru" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+            <label class="f" id="plam" hidden>PIN lama<input id="plama" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          </div><div style="margin-top:12px"><button class="btn" data-act="simpanpin">Simpan PIN</button></div></div>
+        <div class="card" style="margin-bottom:20px"><h3>Template Google Docs</h3><p class="mut" id="dtp" style="margin:6px 0 12px"></p><button class="btn" data-act="buattpl">Buat template bawaan</button></div>
+        <form id="fsr" class="card" style="margin-bottom:20px" novalidate><h3>Surat Resmi</h3>
+          <div class="grid" style="margin-top:14px">
+            <label class="f full">Perihal<input name="perihal" maxlength="150" required></label><label class="f">Tujuan (Yth.)<input name="tujuan" maxlength="150" required></label>
+            <label class="f">Lampiran<input name="lampiran" maxlength="100" placeholder="-"></label><label class="f full">Isi surat<textarea name="isi" rows="6" maxlength="3000" required></textarea></label>
+          </div><div class="err" role="alert"></div><div style="margin-top:12px"><button class="btn pri" type="submit"><i class="bi bi-file-earmark-pdf"></i>Terbitkan Surat (PDF)</button></div></form>
+        <div class="ph" style="margin:0 0 12px"><h3>Dokumen Terbit</h3></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Nomor</th><th>Jenis</th><th>Penerima</th><th>Terbit</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="dkt"></tbody></table></div>
+      </section>
+
       <section id="v-atur" class="view" hidden>
         <div class="ph"><div><small class="mut">Konfigurasi</small><h1>Pengaturan Panitia</h1></div></div>
         <form id="fcfg" class="card" style="margin:20px 0" novalidate><h3>Pengaturan Umum</h3>
@@ -216,6 +270,14 @@
   <input type="hidden" name="ID"><div class="grid" id="pfields"></div>
   <div class="err" role="alert"></div>
   <footer><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Simpan</button></footer>
+</form></div>
+<!-- MODAL: PIN penandatangan -->
+<div id="mpin" class="mo" hidden><form id="fpin" class="md s" role="dialog" aria-modal="true" aria-labelledby="mpt2" novalidate>
+  <header><h3 id="mpt2">PIN Penandatangan</h3><button type="button" class="ib" data-act="tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></header>
+  <p class="mut">Masukkan 6 angka PIN untuk menyetujui penerbitan.</p>
+  <label class="f" style="margin-top:12px">PIN<input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+  <div class="err" role="alert"></div>
+  <footer><button type="button" class="btn" data-act="tutup">Batal</button><button class="btn pri" type="submit">Setujui</button></footer>
 </form></div>
 <!-- MODAL: Jadwal -->
 <div id="mjw" class="mo" hidden><form id="fjw" class="md s" role="dialog" aria-modal="true" aria-labelledby="mjt" novalidate>

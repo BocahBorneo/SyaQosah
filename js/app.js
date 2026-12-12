@@ -3,7 +3,7 @@ const BOOT=(()=>{try{return JSON.parse(localStorage.getItem('sm_pub'))||{}}catch
 var terakhirSync=0;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEC=['Tarakan Tengah','Tarakan Barat','Tarakan Timur','Tarakan Utara'];
-const S={tok:null,user:null,vers:{},cfg:BOOT.cfg||{},prog:'Semua',page:1,pend:0,lim:{bayar:50,absen:100,nilai:80,rekap:100},ab:{},dr:{},at:'p',sel:null,sisi:'d',asisi:'d',ks:null,asel:null,achk:new Set(),nl:[],nmc:{},d:{peserta:[],pembayaran:[],kategori:[],soal:[],jadwal:BOOT.jadwal||[],nilai:[],absensi:[],absensip:[],panitia:[],sertifikat:[]}};
+const S={tok:null,user:null,vers:{},cfg:BOOT.cfg||{},prog:'Semua',page:1,pend:0,lim:{bayar:50,absen:100,nilai:80,rekap:100},ab:{},dr:{},at:'p',sel:null,sisi:'d',asisi:'d',ks:null,asel:null,achk:new Set(),nl:[],nmc:{},d:{peserta:[],pembayaran:[],kategori:[],soal:[],jadwal:BOOT.jadwal||[],nilai:[],absensi:[],absensip:[],panitia:[],sertifikat:[],dokumen:[]}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},r(k){try{localStorage.removeItem(k)}catch(e){}}};
 function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3800)}
@@ -11,10 +11,10 @@ function busy(b,on){if(!b)return;if(on){b.dataset.t=b.textContent;b.disabled=tru
 const galat=(f,m)=>{const e=f.querySelector('.err');if(e)e.textContent=m||''};
 const ini=n=>String(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const tgl=s=>{try{return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return s}};
-const ADM=['dash','peserta','bayar','absen','nilai','soal','rekap','asert','atur'],TTL={soal:'Soal & Kisi-kisi',rekap:'Rekap Hasil Ujian',asert:'Sertifikat',atur:'Pengaturan Panitia',dash:'Dashboard Admin',peserta:'Pendaftaran',bayar:'Pembayaran',absen:'Absensi',nilai:'Input Nilai'};
-const RN={dash:rDash,peserta:rPeserta,jadwal:rJadwal,bayar:rBayar,absen:rAbsen,nilai:rNilai,rekap:rRekap,asert:rAsert,atur:rAtur,soal:rSoal,ceknilai:rCek,sertifikat:()=>{S.sertTry=0;rSertP()}};
+const ADM=['dash','peserta','bayar','absen','nilai','soal','rekap','asert','dok','notif','atur'],TTL={dok:'Dokumen',notif:'Notifikasi',soal:'Soal & Kisi-kisi',rekap:'Rekap Hasil Ujian',asert:'Sertifikat',atur:'Pengaturan Panitia',dash:'Dashboard Admin',peserta:'Pendaftaran',bayar:'Pembayaran',absen:'Absensi',nilai:'Input Nilai'};
+const RN={dash:rDash,peserta:rPeserta,jadwal:rJadwal,bayar:rBayar,absen:rAbsen,nilai:rNilai,rekap:rRekap,asert:rAsert,atur:rAtur,soal:rSoal,dok:rDok,notif:rNotif,ceknilai:rCek,sertifikat:()=>{S.sertTry=0;rSertP()}};
 const ROLE={panitia:'Panitia Pusat',admin_kecamatan:'Admin Kecamatan',munaqist:'Munaqist',peserta:'Peserta'};
-const ACC={panitia:['dash','peserta','bayar','absen','nilai','soal','rekap','asert','atur'],admin_kecamatan:['dash','peserta','bayar','absen','nilai','rekap'],munaqist:['nilai']};
+const ACC={panitia:['dash','peserta','bayar','absen','nilai','soal','rekap','asert','dok','notif','atur'],admin_kecamatan:['dash','peserta','bayar','absen','nilai','rekap'],munaqist:['nilai']};
 const isAdm=()=>S.user&&!!ACC[S.user.role];
 
 /* ── Navigasi instan ── */
@@ -30,7 +30,7 @@ function go(id){
 }
 
 /* ── Cache lokal & data ── */
-const simpanCache=()=>ls.s('sm_cache',{user:S.user,vers:S.vers,d:{peserta:S.d.peserta,pembayaran:S.d.pembayaran,kategori:S.d.kategori,soal:S.d.soal,jadwal:S.d.jadwal,nilai:S.d.nilai,absensi:S.d.absensi,absensip:S.d.absensip,panitia:S.d.panitia,sertifikat:S.d.sertifikat}});
+const simpanCache=()=>ls.s('sm_cache',{user:S.user,vers:S.vers,d:{peserta:S.d.peserta,pembayaran:S.d.pembayaran,kategori:S.d.kategori,soal:S.d.soal,jadwal:S.d.jadwal,nilai:S.d.nilai,absensi:S.d.absensi,absensip:S.d.absensip,panitia:S.d.panitia,sertifikat:S.d.sertifikat,dokumen:S.d.dokumen}});
 function terapkan(b){S.user=b.user;S.vers=b.vers;Object.assign(S.d,b.d);Object.assign(S.cfg,b.cfg);simpanCache();terakhirSync=Date.now();tampilUser()}
 function tampilUser(){
   const u=S.user;$('#authbtns').hidden=!!u;$('#userbtns').hidden=!u;if(!u)return;
@@ -40,7 +40,7 @@ function tampilUser(){
 }
 function rUlang(){const v=$$('.view').find(x=>!x.hidden);if(v)(RN[v.id.slice(2)]||(()=>{}))()}
 function masuk(){tampilUser();go(isAdm()?ACC[S.user.role][0]:S.user.role==='peserta'?'ceknilai':'beranda')}
-function keluar(){S.tok=null;S.user=null;S.vers={};S.d.peserta=[];S.d.pembayaran=[];S.d.nilai=[];S.d.absensi=[];S.d.absensip=[];S.d.panitia=[];S.d.sertifikat=[];S.ab={};S.dr={};S.sel=null;ls.r('sm_tok');ls.r('sm_cache');tampilUser();go('beranda')}
+function keluar(){S.tok=null;S.user=null;S.vers={};S.d.peserta=[];S.d.pembayaran=[];S.d.nilai=[];S.d.absensi=[];S.d.absensip=[];S.d.panitia=[];S.d.sertifikat=[];S.d.dokumen=[];S.ntf=null;S.dok=null;S.ab={};S.dr={};S.sel=null;ls.r('sm_tok');ls.r('sm_cache');tampilUser();go('beranda')}
 
 /* ── Halaman publik ── */
 function rBeranda(){$('#hl').textContent=(S.cfg.lembaga||'LPPTKA BKPRMI Kota Tarakan');$('#qt').textContent=S.cfg.kutipan?'“'+S.cfg.kutipan+'”':''}
@@ -88,7 +88,7 @@ ${F('full','Nomor Telepon','Telepon','tel','required maxlength=16 inputmode=tel 
 <label class="f full">Alamat<textarea name="Alamat" required maxlength="250" rows="3" placeholder="Alamat lengkap tempat tinggal"></textarea></label>
 <div class="f full ortu">${F('','Nama Orang Tua (khusus santri)','NamaOrtu','text','maxlength=100 placeholder="Nama ayah atau ibu"')}</div>`;
 function ortu(f){const m=f.elements.Jenis.value==='Munaqosah',o=f.querySelector('.ortu');o.hidden=!m;f.elements.NamaOrtu.required=m}
-const buka=s=>{$(s).hidden=false;const i=$(s).querySelector('input:not([type=hidden]),button');if(i)i.focus()},tutup=()=>$$('.mo').forEach(m=>m.hidden=true);
+const buka=s=>{$(s).hidden=false;const i=$(s).querySelector('input:not([type=hidden]),button');if(i)i.focus()},tutup=()=>{$$('.mo').forEach(m=>m.hidden=true);$('#mcy').textContent='Hapus'};
 function bukaForm(id){
   const f=$('#fp'),p=id?S.d.peserta.find(x=>x.ID===id):{Jenis:S.prog==='Syahadah'?'Syahadah':'Munaqosah',Kecamatan:S.user.role==='admin_kecamatan'?S.user.kec:'',JK:'Laki-laki'};
   f.reset();galat(f,'');['ID','NoPeserta','Nama','NKU','NamaUnit','Kecamatan','TglLahir','Telepon','Alamat','NamaOrtu'].forEach(k=>f.elements[k].value=p[k]||'');
@@ -128,7 +128,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
   ({tema(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;ls.s('sm_theme',t)},
     menu(){$('#side').classList.toggle('open')},keluar(){if(S.tok)api('apiLogout',S.tok).catch(()=>{});keluar()},
-    tambah(){bukaForm()},edit(){bukaForm(id)},hapus(){hapus(id)},tutup,catat(){bukaBayar(id)},lunas(){const b=PM()[id]||{};simpanBayar({pid:id,status:'Lunas',jumlah:b.Jumlah||S.cfg.biaya||0,tanggal:hariIni(),catatan:b.Catatan||''})},lagi(){S.lim[a.dataset.l]+=100;rUlang()},semua(){absList().forEach(i=>S.ab[S.at+'|'+$('#at').value+'|'+i.id]=true);rAbsen();clearTimeout(S.ast);S.ast=setTimeout(simpanAbsen,2500)},simpanabsen(){clearTimeout(S.ast);simpanAbsen()},pilih(){if(Object.keys(S.dr).length)simpanNilai(id);else{S.sel=id;S.dr={};rNilai(true);$('#nform').scrollIntoView({block:'start'})}},nsimpan(){simpanNilai()},nlanjut(){simpanNilai('__n')},sisi(){S.sisi=a.dataset.v;rSertP()},asisi(){S.asisi=a.dataset.v;rAsert()},apilih(){S.asel=id;rAsert()},cetakp(){cetakPeserta()},cetaka(){if(S.asel)cetakAdmin([S.asel])},cetakpil(){cetakAdmin([...S.achk])},pasang(){pasangPWA()},export(){exportRekap()},detail(){detail(id)},impor(){const f=$('#fi');f.reset();galat(f,'');$('#ires').innerHTML='';buka('#mi')},tambahjadwal(){bukaJadwal()},editjadwal(){bukaJadwal(id)},hapusjadwal(){hapusJadwal(id)},pks(){S.ks=id;rSoal()},addbutir(){$('#brs').insertAdjacentHTML('beforeend',brHTML({}))},delbutir(){a.closest('.br').remove()},simpanks(){simpanKS(a)},tambahuser(){bukaUser()},edituser(){bukaUser(id)},resetuser(){bukaUser(id,true)}}[a.dataset.act]||(()=>{}))();
+    tambah(){bukaForm()},edit(){bukaForm(id)},hapus(){hapus(id)},tutup,catat(){bukaBayar(id)},lunas(){const b=PM()[id]||{};simpanBayar({pid:id,status:'Lunas',jumlah:b.Jumlah||S.cfg.biaya||0,tanggal:hariIni(),catatan:b.Catatan||''})},lagi(){S.lim[a.dataset.l]+=100;rUlang()},semua(){absList().forEach(i=>S.ab[S.at+'|'+$('#at').value+'|'+i.id]=true);rAbsen();clearTimeout(S.ast);S.ast=setTimeout(simpanAbsen,2500)},simpanabsen(){clearTimeout(S.ast);simpanAbsen()},pilih(){if(Object.keys(S.dr).length)simpanNilai(id);else{S.sel=id;S.dr={};rNilai(true);$('#nform').scrollIntoView({block:'start'})}},nsimpan(){simpanNilai()},nlanjut(){simpanNilai('__n')},sisi(){S.sisi=a.dataset.v;rSertP()},asisi(){S.asisi=a.dataset.v;rAsert()},apilih(){S.asel=id;rAsert()},cetakp(){cetakPeserta()},cetaka(){if(S.asel)cetakAdmin([S.asel])},cetakpil(){cetakAdmin([...S.achk])},pasang(){pasangPWA()},notifmuat(){S.ntf=null;muatNotif()},notiftes(){notifTes(a)},terbitsert(){terbitSert()},unduhdok(){unduhDok(id)},tarikdok(){tarikDok(id)},simpanpin(){simpanPin(a)},buattpl(){buatTpl(a)},export(){exportRekap()},detail(){detail(id)},impor(){const f=$('#fi');f.reset();galat(f,'');$('#ires').innerHTML='';buka('#mi')},tambahjadwal(){bukaJadwal()},editjadwal(){bukaJadwal(id)},hapusjadwal(){hapusJadwal(id)},pks(){S.ks=id;rSoal()},addbutir(){$('#brs').insertAdjacentHTML('beforeend',brHTML({}))},delbutir(){a.closest('.br').remove()},simpanks(){simpanKS(a)},tambahuser(){bukaUser()},edituser(){bukaUser(id)},resetuser(){bukaUser(id,true)}}[a.dataset.act]||(()=>{}))();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tutup()});
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{S.page=1;rPeserta()},200)});   // debounce, filter lokal
@@ -307,7 +307,7 @@ function rSertP(){
     if(S.sertTry){el.innerHTML='<div class="card empty">Nomor sertifikat belum dapat diterbitkan. Hubungi panitia.</div>';return}
     el.innerHTML='<div class="card"><div class="sk" style="height:260px"></div></div>';
     if(!S.sertBusy){S.sertBusy=1;S.sertTry=1;api('apiSertifikat',S.tok,[]).then(r=>{mergeRows('sertifikat',r.rows);simpanCache()}).catch(x=>toast(x.message,'err')).finally(()=>{S.sertBusy=0;rSertP()})}return}
-  el.innerHTML=certHTML(p,h,c.Nomor,false,S.sisi)+'<div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn pri" data-act="cetakp"><i class="bi bi-printer"></i>Cetak / Simpan PDF</button></div>';
+  el.innerHTML=certHTML(p,h,c.Nomor,false,S.sisi)+'<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">'+btnDok(p.ID,false)+'<button class="btn" data-act="cetakp"><i class="bi bi-printer"></i>Cetak / Simpan PDF</button></div>';
 }
 function cetakPeserta(){const p=S.d.peserta[0],e=nm()[p.ID],c=SRT()[p.ID];if(p&&e&&c)cetakHTML(certHTML(p,hitung(e.d),c.Nomor,true))}
 
@@ -320,7 +320,7 @@ function rAsert(){
   const p=S.d.peserta.find(x=>x.ID===S.asel);
   if(!p||!N[p.ID]){$('#aprev').innerHTML='<p class="empty">Pilih peserta untuk melihat pratinjau.</p>';return}
   const c=C[p.ID];
-  $('#aprev').innerHTML=certHTML(p,hitung(N[p.ID].d),c?c.Nomor:'(diterbitkan saat dicetak)',false,S.asisi)+'<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-act="cetaka"><i class="bi bi-printer"></i>Cetak</button></div>';
+  $('#aprev').innerHTML=certHTML(p,hitung(N[p.ID].d),c?c.Nomor:'(diterbitkan saat dicetak)',false,S.asisi)+'<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">'+btnDok(p.ID,true)+'<button class="btn pri" data-act="cetaka"><i class="bi bi-printer"></i>Cetak</button></div>';
 }
 function cetakAdmin(ids){
   if(!ids.length){toast('Pilih peserta dulu.','info');return}
@@ -479,6 +479,82 @@ function jajak(){
   else jadwalkanJajak();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tok&&Date.now()-terakhirSync>30000)jajak()});
+/* ── Tahap 5: Notifikasi WhatsApp, Dokumen resmi, Verifikasi publik ── */
+const dokSert=pid=>S.d.dokumen.find(x=>x.Jenis==='sertifikat'&&x.PesertaID===pid&&x.Status==='TERBIT');
+function btnDok(pid,admin){const d=dokSert(pid);
+  if(d)return `<button class="btn" data-act="unduhdok" data-id="${esc(d.ID)}"><i class="bi bi-file-earmark-pdf"></i>Unduh PDF Resmi</button>`;
+  return admin?'<button class="btn" data-act="terbitsert"><i class="bi bi-file-earmark-pdf"></i>Terbitkan PDF Resmi</button>':''}
+function simpanBerkas(nama,b64){const u=atob(b64),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));l.download=nama;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000)}
+function mintaPin(cb){const f=$('#fpin');f.reset();galat(f,'');S.pinCb=cb;buka('#mpin');f.elements.pin.focus()}
+$('#fpin').addEventListener('submit',e=>{e.preventDefault();const f=e.target,p=f.elements.pin.value;if(!/^\d{6}$/.test(p)){galat(f,'PIN terdiri dari 6 angka.');return}const cb=S.pinCb;tutup();if(cb)cb(p)});
+function unduhDok(id){toast('Mengunduh dokumen…','info');api('apiDocUnduh',S.tok,id).then(r=>simpanBerkas(r.nama,r.b64)).catch(e=>toast(e.message,'err'))}
+function tambahDok(d){const i=S.d.dokumen.findIndex(x=>x.ID===d.ID);if(i>=0)S.d.dokumen[i]=d;else S.d.dokumen.push(d);simpanCache()}
+function terbitSert(){
+  if(!S.asel){toast('Pilih peserta terlebih dahulu.','info');return}
+  mintaPin(pin=>{toast('Membuat PDF resmi… (±10 detik)','info');S.pend++;
+    api('apiDocTerbit',S.tok,{jenis:'sertifikat',pesertaId:S.asel,pin}).then(r=>{tambahDok(r.dok);rAsert();toast('PDF resmi terbit: '+r.dok.Nomor)}).catch(e=>toast(e.message,'err')).finally(()=>S.pend--)});
+}
+function tarikDok(id){const d=S.d.dokumen.find(x=>x.ID===id);if(!d)return;
+  $('#mct').textContent='Tarik dokumen '+d.Nomor+'? Dokumen tidak lagi sah saat diverifikasi.';buka('#mc');$('#mcy').textContent='Tarik';
+  $('#mcy').onclick=()=>{tutup();mintaPin(pin=>api('apiDocTarik',S.tok,{id,pin,alasan:'Ditarik panitia'}).then(r=>{tambahDok(r.dok);rDok();toast('Dokumen ditarik.')}).catch(e=>toast(e.message,'err')))}}
+
+/* Verifikasi publik: dibuka dari QR pada dokumen (?v=KODE) */
+function cekVerifikasi(){
+  const k=new URLSearchParams(location.search).get('v');if(!k)return;go('verif');const el=$('#vbody');el.innerHTML='<div class="sk" style="height:140px"></div>';
+  apiGet('verifikasi',{kode:k}).then(r=>{
+    const ok=r.valid,baris=[['Nomor',r.nomor],['Jenis',r.jenis==='surat'?'Surat resmi':'Sertifikat'],['Penerima',r.penerima],['Perihal',r.perihal],['Tanggal terbit',r.terbit],['Sidik dokumen (SHA-256, awal)',r.hash]].filter(x=>x[1]);
+    el.innerHTML=`<div class="card" style="background:${ok?'var(--ok)':'var(--wn)'};color:${ok?'var(--okt)':'var(--wnt)'};text-align:center;font-weight:700">${ok?'DOKUMEN SAH':r.status==='DITARIK'?'DOKUMEN TELAH DITARIK':'DOKUMEN TIDAK DITEMUKAN'}</div>`+
+      (r.nomor?`<div style="display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin-top:16px">${baris.map(x=>`<small class="mut">${x[0]}</small><span class="mono">${esc(x[1])}</span>`).join('')}</div>`:'<p class="mut" style="margin-top:12px">Kode tidak cocok dengan dokumen mana pun yang diterbitkan.</p>');
+  }).catch(e=>{el.innerHTML='<p class="err">'+esc(e.message)+'</p>'});
+}
+
+/* Notifikasi WhatsApp */
+function rNotif(){if(S.ntf)tampilNotif();else muatNotif()}
+function muatNotif(){api('apiNotifStatus',S.tok).then(r=>{S.ntf=r;tampilNotif()}).catch(e=>toast(e.message,'err'))}
+function tampilNotif(){
+  const r=S.ntf,f=$('#fnt').elements,hidup=r.aktif&&r.tokenAda;
+  $('#nst').className='pill '+(hidup?'ok':'wn');$('#nst').textContent=hidup?'Aktif':'Nonaktif';
+  if(document.activeElement!==f.token)f.token.value='';f.aktif.checked=r.aktif;$('#ntk').textContent=r.tokenAda?'(tersimpan: '+r.tokenMasked+')':'(belum diisi)';
+  $('#nmx').innerHTML='<b>Kejadian yang mengirim WhatsApp</b>'+Object.keys(r.events).map(k=>`<label class="f" style="flex-direction:row;align-items:center;margin-top:8px"><input type="checkbox" class="ab" data-ev="${esc(k)}" ${r.matriks[k]?'checked':''}> ${esc(r.events[k])}</label>`).join('');
+  $('#ntq').innerHTML=r.terakhir.map(x=>`<tr><td data-l="Waktu" class="mono">${esc(String(x.waktu).replace('T',' ').slice(0,16))}</td><td data-l="Tujuan" class="mono">${esc(x.tujuan)}</td><td data-l="Kejadian">${esc(x.event)}</td><td data-l="Status"><span class="pill ${x.status==='Terkirim'?'ok':x.status==='Gagal'?'wn':'in'}">${esc(x.status)}</span></td><td data-l="Respon">${esc(x.respon||'—')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada pesan.</td></tr>';
+}
+function notifTes(b){busy(b,1);api('apiNotifTes',S.tok,$('#tno').value).then(r=>toast(r.respon,r.ok?'':'err')).catch(e=>toast(e.message,'err')).finally(()=>busy(b,0))}
+$('#fnt').addEventListener('submit',e=>{e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]'),m={};galat(f,'');$$('#nmx [data-ev]').forEach(c=>m[c.dataset.ev]=c.checked);
+  busy(b,1);api('apiSaveNotif',S.tok,{aktif:f.elements.aktif.checked,token:f.elements.token.value.trim(),matriks:m}).then(()=>{f.elements.token.value='';toast('Pengaturan notifikasi tersimpan.');S.ntf=null;muatNotif()}).catch(x=>galat(f,x.message)).finally(()=>busy(b,0))});
+$('#fbl').addEventListener('submit',e=>{e.preventDefault();const f=e.target,E=f.elements;galat(f,'');
+  if(E.pesan.value.trim().length<5){galat(f,'Tulis pesan minimal 5 karakter.');return}
+  const B=byr(),n=S.d.peserta.filter(p=>(!E.kec.value||p.Kecamatan===E.kec.value)&&(!E.jenis.value||p.Jenis===E.jenis.value)&&(!E.bayar.value||(B[p.ID]||'Belum Bayar')===E.bayar.value)&&/\d{9,}/.test(String(p.Telepon||'').replace(/\D/g,''))).length;
+  if(!n){galat(f,'Tidak ada penerima yang cocok.');return}
+  $('#mct').textContent='Kirim pengumuman ke sekitar '+n+' penerima? Pesan dikirim bertahap dengan jeda 3–8 detik per pesan.';buka('#mc');$('#mcy').textContent='Kirim';
+  $('#mcy').onclick=()=>{tutup();api('apiBlast',S.tok,{kec:E.kec.value,jenis:E.jenis.value,bayar:E.bayar.value,pesan:E.pesan.value}).then(r=>{toast(r.total+' pesan masuk antrean.');E.pesan.value='';S.ntf=null;muatNotif()}).catch(x=>galat(f,x.message))}});
+
+/* Dokumen resmi */
+function rDok(){if(S.dok)tampilDok();else muatDok()}
+function muatDok(){api('apiDocStatus',S.tok).then(r=>{S.dok=r;tampilDok()}).catch(e=>toast(e.message,'err'))}
+function tampilDok(){
+  const r=S.dok,f=$('#fdi').elements;
+  if(!document.activeElement||document.activeElement.form!==$('#fdi'))['alamat','kota','appUrl','nip'].forEach(k=>f[k].value=r[k]||'');
+  $('#dlg').textContent=r.logoAda?'✓ terunggah':'belum ada';$('#dtt').textContent=r.ttdAda?'✓ terunggah':'belum ada';$('#dpn').textContent=r.pinAda?'✓ sudah diatur':'belum diatur';$('#plam').hidden=!r.pinAda;
+  $('#dtp').textContent=r.tplSertifikat&&r.tplSurat?'Template sertifikat dan surat sudah ada di Google Drive (folder Berkas → Template). Desain ulang langsung di Google Docs dari akun pemilik proyek; penanda {{...}} jangan dihapus.':'Template belum lengkap. Tekan tombol di bawah untuk membuatnya otomatis.';
+  const D=[...S.d.dokumen].sort((a,b)=>String(b.Dibuat).localeCompare(String(a.Dibuat)));
+  $('#dkt').innerHTML=D.map(x=>`<tr><td data-l="Nomor" class="mono"><b>${esc(x.Nomor)}</b></td><td data-l="Jenis">${esc(x.Jenis)}</td><td data-l="Penerima">${esc(x.Penerima)}${x.Jenis==='surat'&&x.Perihal?'<br><small class="mut">'+esc(x.Perihal)+'</small>':''}</td><td data-l="Terbit">${esc(String(x.Dibuat).slice(0,10))}</td><td data-l="Status"><span class="pill ${x.Status==='TERBIT'?'ok':'wn'}">${esc(x.Status)}</span></td><td data-l="Aksi">${x.Status==='TERBIT'?`<button class="btn sm" data-act="unduhdok" data-id="${esc(x.ID)}">Unduh</button> <button class="btn sm dng" data-act="tarikdok" data-id="${esc(x.ID)}">Tarik</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada dokumen terbit.</td></tr>';
+}
+$('#fdi').addEventListener('submit',e=>{e.preventDefault();const f=e.target,E=f.elements,b=f.querySelector('[type=submit]');galat(f,'');busy(b,1);
+  api('apiSavePengaturan',S.tok,{alamat:E.alamat.value,kota:E.kota.value,appUrl:E.appUrl.value.trim(),nip:E.nip.value}).then(c=>{Object.assign(S.cfg,c);toast('Identitas dokumen tersimpan.');S.dok=null;muatDok()}).catch(x=>galat(f,x.message)).finally(()=>busy(b,0))});
+const gambarKecil=(file,maks)=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const k=Math.min(1,maks/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/png').split(',')[1])};
+  im.onerror=()=>no(new Error('Berkas gambar tidak dapat dibaca.'));im.src=u});
+[['#flg','logo'],['#ftt','ttd']].forEach(([s,j])=>$(s).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+  gambarKecil(f,600).then(b=>api('apiUnggahAset',S.tok,j,'image/png',b)).then(()=>{toast('Gambar tersimpan.');S.dok=null;muatDok()}).catch(x=>toast(x.message,'err')).finally(()=>{e.target.value=''})}));
+function simpanPin(b){const pb=$('#pbaru').value,pl=$('#plama').value;busy(b,1);
+  api('apiAturPin',S.tok,{pinBaru:pb,pinLama:pl}).then(()=>{toast('PIN tersimpan.');$('#pbaru').value='';$('#plama').value='';S.dok=null;muatDok()}).catch(e=>toast(e.message,'err')).finally(()=>busy(b,0))}
+function buatTpl(b){busy(b,1);toast('Membuat template di Google Drive…','info');api('apiDocTemplateBawaan',S.tok).then(r=>{toast(r.dibuat.length?'Template dibuat.':'Template sudah lengkap.');S.dok=null;muatDok()}).catch(e=>toast(e.message,'err')).finally(()=>busy(b,0))}
+$('#fsr').addEventListener('submit',e=>{e.preventDefault();const f=e.target,E=f.elements;galat(f,'');if(!f.checkValidity()){f.reportValidity();return}
+  const d={jenis:'surat',perihal:E.perihal.value,tujuan:E.tujuan.value,lampiran:E.lampiran.value,isi:E.isi.value};
+  mintaPin(pin=>{d.pin=pin;toast('Membuat surat… (±10 detik)','info');S.pend++;
+    api('apiDocTerbit',S.tok,d).then(r=>{tambahDok(r.dok);f.reset();rDok();toast('Surat terbit: '+r.dok.Nomor);unduhDok(r.dok.ID)}).catch(x=>galat(f,x.message)).finally(()=>S.pend--)})});
+
 /* ── Inisialisasi: render dari data yang sudah disuntik server, lalu pulihkan sesi dari cache ── */
 (function(){
   document.documentElement.dataset.theme=ls.g('sm_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
@@ -487,5 +563,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tok&&Da
   const t=ls.g('sm_tok'),c=ls.g('sm_cache');
   if(t&&c&&c.user){S.tok=t;S.user=c.user;S.vers=c.vers||{};Object.assign(S.d,c.d);masuk()}else go('beranda');   // tampil instan dari cache
   if(t)api('apiResume',t,S.vers).then(b=>{terapkan(b);rUlang()}).catch(e=>{if(/Sesi/.test(e.message)){keluar();toast('Sesi berakhir. Silakan masuk lagi.','info')}});
-  jadwalkanJajak();
+  jadwalkanJajak();cekVerifikasi();
 })();
